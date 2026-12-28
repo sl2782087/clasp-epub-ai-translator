@@ -39,6 +39,8 @@ The values below are saved as defaults by the page. Explicit command-line option
 
 ## Engines
 
+- `antigravity` uses your local Antigravity CLI login and account quota. Install the pinned engine, sign in with `agy login` and select an ID from `agy models`. Use `--provider custom --engine antigravity --model MODEL_ID` for one book. Omit API Base and API Key. Use the same model, layout and source when resuming. Image translation requires its own provider.
+
 - `codex`: uses the existing Codex CLI login and stores no key. Leave the model empty to use the CLI default, or enter a model available to your account.
 - `openai`: uses `OPENAI_API_KEY`. Fetch the models exposed by the configured endpoint or enter one explicitly.
 - `gemini`, `claude`, `qwen`, and `deepl`: use their conventional environment variables. Prefer an explicit `--model` when model choice matters.

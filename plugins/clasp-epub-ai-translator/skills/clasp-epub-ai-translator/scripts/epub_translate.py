@@ -77,6 +77,7 @@ DEFAULT_IMAGE = {
 DEFAULT_PROVIDER = {"engine": "codex", "model": "", "api_base": ""}
 ENGINE_CHOICES = {
     "codex",
+    "antigravity",
     "openai",
     "gemini",
     "claude",
@@ -352,6 +353,8 @@ def translation_environment(engine: str) -> dict[str, str]:
 
 
 def key_status(engine: str) -> str:
+    if engine == "antigravity":
+        return "使用现有 Antigravity CLI 登录，请从 agy models 选择模型"
     if engine == "codex":
         return "使用现有 Codex 登录，不需要 API Key"
     if engine in {"google", "ollama"}:
@@ -493,6 +496,22 @@ def openai_compatible_models(api_base: str, api_key: str) -> list[str]:
 def provider_models(engine: str, api_base: str, submitted_key: str = "") -> dict:
     if engine not in ENGINE_CHOICES:
         raise ValueError("不支持的翻译引擎")
+    if engine == "antigravity":
+        executable = find_program("agy")
+        if not executable:
+            raise ValueError("未找到 Antigravity CLI，请先安装 agy 并登录")
+        try:
+            output = subprocess.run(
+                [executable, "models"], capture_output=True, text=True,
+                timeout=30, check=True, stdin=subprocess.DEVNULL,
+            ).stdout
+        except (OSError, subprocess.SubprocessError):
+            raise ValueError("请运行 agy models 检查登录状态和模型列表") from None
+        models = [line.split("\t", 1)[0] for line in output.splitlines()
+                  if "\t" in line and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}", line.split("\t", 1)[0])]
+        if not models:
+            raise ValueError("agy models 未返回可识别的模型")
+        return {"ok": True, "models": models, "message": f"Antigravity 可用模型共 {len(models)} 个"}
     if engine == "codex":
         return {
             "ok": True,
@@ -535,6 +554,9 @@ def provider_models(engine: str, api_base: str, submitted_key: str = "") -> dict
 def provider_connection_test(
     engine: str, api_base: str, submitted_key: str = ""
 ) -> dict:
+    if engine == "antigravity":
+        provider_models(engine, "")
+        return {"ok": True, "message": "已读取 Antigravity 模型列表，未发起模型生成"}
     if engine == "codex":
         executable = find_program("codex")
         if not executable:
@@ -661,7 +683,9 @@ def validate_settings(form: dict[str, str]) -> dict:
         raise ValueError("图片样张数量必须在 0 到 100 之间；0 表示不限")
     values["image_limit"] = image_limit
     values["model"] = form.get("model", "").strip()[:200]
-    values["api_base"] = validate_api_base(form.get("api_base", ""))
+    if engine == "antigravity" and not values["model"]:
+        raise ValueError("请从 agy models 中指定 Antigravity 模型")
+    values["api_base"] = "" if engine == "antigravity" else validate_api_base(form.get("api_base", ""))
     values["image_api_base"] = validate_api_base(form.get("image_api_base", ""))
     values["image_vision_model"] = form.get("image_vision_model", "").strip()[:200]
     values["image_edit_model"] = form.get("image_edit_model", "").strip()[:200]
@@ -684,6 +708,7 @@ def configuration_page(
 ) -> str:
     engines = [
         ("codex", "Codex（免 Key，推荐）"),
+        ("antigravity", "Antigravity CLI（免 Key）"),
         ("openai", "OpenAI API"),
         ("gemini", "Gemini"),
         ("claude", "Claude"),
@@ -841,7 +866,7 @@ function showPicker(input,picker,models){{
   picker.replaceChildren(...options);input.hidden=true;picker.hidden=false;
 }}
 function bindPicker(input,picker){{picker.addEventListener('change',()=>{{const selected=picker.selectedOptions[0];if(selected&&selected.dataset.manual){{picker.hidden=true;input.hidden=false;input.focus();input.select()}}else{{input.value=picker.value}}}})}}
-function updateEngine(){{keyStatus.textContent=statuses[engine.value]||'';key.disabled=['codex','google','ollama'].includes(engine.value);resetModelPicker();resetPicker(imageVision,imageVisionPicker);resetPicker(imageEdit,imageEditPicker);apiStatus.className='api-status';apiStatus.textContent='';imageStatus.className='api-status';imageStatus.textContent=''}}
+function updateEngine(){{keyStatus.textContent=statuses[engine.value]||'';key.disabled=['codex','antigravity','google','ollama'].includes(engine.value);base.disabled=engine.value==='antigravity';resetModelPicker();resetPicker(imageVision,imageVisionPicker);resetPicker(imageEdit,imageEditPicker);apiStatus.className='api-status';apiStatus.textContent='';imageStatus.className='api-status';imageStatus.textContent=''}}
 function showApi(message,kind){{apiStatus.textContent=message;apiStatus.className='api-status '+kind}}
 function showImageApi(message,kind){{imageStatus.textContent=message;imageStatus.className='api-status '+kind}}
 function updateImageProvider(){{imageCustom.hidden=imageProvider.value!=='custom';resetPicker(imageVision,imageVisionPicker);resetPicker(imageEdit,imageEditPicker);imageStatus.className='api-status';imageStatus.textContent=''}}
@@ -967,7 +992,7 @@ def run_configuration_ui(no_open: bool = False, timeout: int = 900) -> dict:
                 if values["glossary_default"] == "on" and not glossary_count:
                     raise ValueError("默认启用手工术语表时，至少需要一条有效术语")
                 api_key = form.get("api_key", "").strip()
-                if api_key:
+                if api_key and values["engine"] in ENGINE_KEY_ENV:
                     if len(api_key) > 4096:
                         raise ValueError("API key is unexpectedly long")
                     credentials_store_key(values["engine"], api_key)
@@ -1033,6 +1058,7 @@ TERMINAL_CHOICES = {
         ("ollama", "Ollama 本地/自托管模型"),
         ("google", "Google 免费翻译"),
         ("codex", "Codex CLI（仅已登录的机器）"),
+        ("antigravity", "Antigravity CLI（使用 agy 登录）"),
     ],
     "mode": [("chinese", "仅中文"), ("bilingual", "双语")],
     "language": [("zh-hans", "简体中文"), ("zh-hant", "繁体中文")],
@@ -1229,7 +1255,7 @@ def run_terminal_configuration(
         "文字翻译引擎", TERMINAL_CHOICES["engine"], current["engine"], input_fn, output_fn
     )
     same_engine = values["engine"] == current["engine"]
-    values["api_base"] = terminal_api_base(
+    values["api_base"] = "" if values["engine"] == "antigravity" else terminal_api_base(
         "API Base", current["api_base"] if same_engine else "", input_fn, output_fn
     )
     api_key = ""
@@ -1621,6 +1647,10 @@ def source_name(args: argparse.Namespace) -> str:
 
 
 def selected_model(args: argparse.Namespace) -> str | None:
+    if args.engine == "antigravity":
+        if args.api_base or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}", args.model or ""):
+            raise ValueError("Antigravity 需要 agy models 中的模型 ID，无需 API Base")
+        return args.model
     if args.model:
         return args.model
     if args.engine == "gemini":
@@ -1753,6 +1783,7 @@ def command_for(
     model = selected_model(args)
     format_map = {
         "codex": "codex",
+        "antigravity": "antigravity",
         "openai": "openai",
         "gemini": "gemini",
         "claude": "anthropic",
@@ -2291,6 +2322,7 @@ def add_translation_args(parser: argparse.ArgumentParser) -> None:
         "--engine",
         choices=(
             "codex",
+            "antigravity",
             "openai",
             "gemini",
             "claude",

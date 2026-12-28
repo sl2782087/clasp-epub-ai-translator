@@ -240,6 +240,29 @@ Analysis: I need to check the translation field.</pre>"""
                 self.assertIn(b'href="chapter.xhtml#anchor"', chapter)
                 self.assertIn("EPUB/nav.xhtml", zf.namelist())
 
+    def test_antigravity_model_and_wrapper_command(self) -> None:
+        with mock.patch.object(epub_translate, "find_program", return_value="agy"), mock.patch.object(
+            epub_translate.subprocess, "run", return_value=mock.Mock(stdout="gemini-test\tGemini Test\n")
+        ) as call:
+            self.assertEqual(epub_translate.provider_models("antigravity", "")["models"], ["gemini-test"])
+            self.assertEqual(call.call_args.args[0], ["agy", "models"])
+        args = epub_translate.parser().parse_args([
+            "plan", "source.epub", "--provider", "custom", "--engine", "antigravity",
+            "--model", "gemini-test", "--scope", "full", "--context", "session", "--resume",
+        ])
+        with mock.patch.object(epub_translate, "load_settings", return_value=epub_translate.DEFAULT_SETTINGS):
+            epub_translate.apply_translation_defaults(args)
+        with mock.patch.object(epub_translate, "find_program", return_value="bbook_maker"):
+            command = epub_translate.command_for(args, mock.Mock(), Path("source.epub"), Path("prompt.json"))
+        self.assertEqual(command[command.index("--api_format")+1], "antigravity")
+        self.assertEqual(command[command.index("--model")+1], "gemini-test")
+        self.assertNotIn("--api_base", command)
+        self.assertIn("--resume", command)
+        self.assertIn("--no_disclosure", command)
+        args.model = ""
+        with self.assertRaises(ValueError):
+            epub_translate.selected_model(args)
+
     def test_command_passes_generated_prompt_and_no_disclosure_flag(self) -> None:
         with tempfile.TemporaryDirectory() as temp_name:
             root = Path(temp_name)
