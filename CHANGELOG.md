@@ -4,6 +4,10 @@ All notable changes will be documented here. The project follows [Semantic Versi
 
 ## [Unreleased]
 
+### Added
+
+- Select a signed-in Antigravity CLI model with `--engine antigravity --model <model-id>` for EPUB translation. The pinned book engine reuses translation context and writes resumable checkpoints atomically.
+
 ## [0.4.2] - 2026-10-03
 
 ### Changed
