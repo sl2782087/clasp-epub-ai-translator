@@ -71,7 +71,9 @@ uv run --script scripts/bootstrap.py check
 uv run --script scripts/bootstrap.py install
 ```
 
-目前安装脚本固定使用 [`sl2782087/bilingual_book_maker@4e4e20c`](https://github.com/sl2782087/bilingual_book_maker/commit/4e4e20cead3431e4880b505795a19adf1537ca1a)。这个 fork 包含译文混入模型分析内容的安全修复，已通过 [bilingual_book_maker#575](https://github.com/yihong0618/bilingual_book_maker/pull/575) 提交上游。上游合并并发布后，项目会切回正式上游版本。
+安装脚本固定使用 [`sl2782087/bilingual_book_maker@1eae62f`](https://github.com/sl2782087/bilingual_book_maker/commit/1eae62f47681b61ad64208964eca2ff1794e6b64)。这个版本支持 Antigravity CLI 和断点文件的原子写入，保留了通过 [bilingual_book_maker#575](https://github.com/yihong0618/bilingual_book_maker/pull/575) 提交上游的译文污染修复。
+
+要使用已登录的 Antigravity 账号，先更新到上述引擎版本，运行 `agy models` 查看可用的模型 ID，然后使用 `--provider custom --engine antigravity --model 模型ID`。此模式消耗 CLI 账号额度。原有的 `gemini` 选项继续使用 API 凭证。
 
 人工验收图片流程也会比较输入与成品 EPUB 的体积：保留无损母版，局部排字时保护地图标记；带纸纹的已修改地图可在小字、细线验收后采用高质量 JPEG，密集示意图可继续保留无损。默认不降分辨率，并明确说明有损处理。
 

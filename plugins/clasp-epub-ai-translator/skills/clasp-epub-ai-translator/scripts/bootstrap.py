@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 
-BBOOK_MAKER_REVISION = "4e4e20cead3431e4880b505795a19adf1537ca1a"
+BBOOK_MAKER_REVISION = "1eae62f47681b61ad64208964eca2ff1794e6b64"
 BBOOK_MAKER_SPEC = (
     "git+https://github.com/sl2782087/bilingual_book_maker.git@"
     + BBOOK_MAKER_REVISION

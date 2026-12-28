@@ -16,6 +16,8 @@ The deterministic wrapper is `scripts/epub_translate.py`. It uses the isolated `
 
 ## Workflow
 
+For a signed-in Antigravity CLI, choose a model ID from `agy models` and pass `--provider custom --engine antigravity --model MODEL_ID`. Use the pinned translation engine for the full book and for resume. Do not request a Gemini API key for this mode. The separate `gemini` engine uses API credentials.
+
 1. Run `inspect` before proposing settings:
 
    ```bash
