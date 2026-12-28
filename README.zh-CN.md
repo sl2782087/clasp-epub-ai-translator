@@ -71,7 +71,7 @@ uv run --script scripts/bootstrap.py check
 uv run --script scripts/bootstrap.py install
 ```
 
-安装脚本固定使用 [`sl2782087/bilingual_book_maker@ffbe796`](https://github.com/sl2782087/bilingual_book_maker/commit/ffbe7969d3759ff99c5e7863bb34683b81950b21)。这个版本支持 Antigravity CLI 和断点文件的原子写入，保留了通过 [bilingual_book_maker#575](https://github.com/yihong0618/bilingual_book_maker/pull/575) 提交上游的译文污染修复。
+安装脚本固定使用 [`sl2782087/bilingual_book_maker@027a19f`](https://github.com/sl2782087/bilingual_book_maker/commit/027a19f76d10b41e7a23c55b763920ba7d017539)。这个版本支持 Antigravity CLI 和断点文件的原子写入，保留了通过 [bilingual_book_maker#575](https://github.com/yihong0618/bilingual_book_maker/pull/575) 提交上游的译文污染修复。
 
 要使用已登录的 Antigravity 账号，先更新到上述引擎版本，运行 `agy models` 查看可用的模型 ID，然后使用 `--provider custom --engine antigravity --model 模型ID`。此模式消耗 CLI 账号额度。原有的 `gemini` 选项继续使用 API 凭证。
 

@@ -72,7 +72,7 @@ uv run --script scripts/bootstrap.py check
 uv run --script scripts/bootstrap.py install
 ```
 
-The install command pins [`sl2782087/bilingual_book_maker@ffbe796`](https://github.com/sl2782087/bilingual_book_maker/commit/ffbe7969d3759ff99c5e7863bb34683b81950b21). It includes the translation-output contamination fix submitted upstream as [bilingual_book_maker#575](https://github.com/yihong0618/bilingual_book_maker/pull/575), atomic EPUB checkpoints and Antigravity CLI support.
+The install command pins [`sl2782087/bilingual_book_maker@027a19f`](https://github.com/sl2782087/bilingual_book_maker/commit/027a19f76d10b41e7a23c55b763920ba7d017539). It includes the translation-output contamination fix submitted upstream as [bilingual_book_maker#575](https://github.com/yihong0618/bilingual_book_maker/pull/575), atomic EPUB checkpoints and Antigravity CLI support.
 
 To use a signed-in Antigravity account, update the pinned engine, run `agy models` and use `--provider custom --engine antigravity --model MODEL_ID` with an ID from that list. The CLI uses your account quota. The separate `gemini` option uses API credentials.
 
